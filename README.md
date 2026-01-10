@@ -86,6 +86,7 @@ npm run dev
 
 ## 详细文档
 
+- [零基础学习指南](docs/BEGINNER_GUIDE.md) - 从零开始学习 Go、React 和区块链（推荐新手阅读）
 - [区块链教程](TUTORIAL.md) - 深入理解实现原理
 - [前端文档](web/README.md) - Web 界面使用说明
 
