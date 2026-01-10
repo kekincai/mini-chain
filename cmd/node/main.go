@@ -106,9 +106,9 @@ func main() {
 		handler.GetPeers(w, r, peerMgr)
 	})
 
-	// 启动 HTTP 服务器
+	// 启动 HTTP 服务器（带 CORS 中间件）
 	logger.Info("HTTP 服务器启动", "addr", cfg.Addr)
-	if err := http.ListenAndServe(cfg.Addr, mux); err != nil {
+	if err := http.ListenAndServe(cfg.Addr, api.CORSMiddleware(mux)); err != nil {
 		logger.Error("HTTP 服务器错误", "error", err)
 		os.Exit(1)
 	}
