@@ -39,84 +39,101 @@ export default function BlockDetail() {
     if (!block) return <ErrorBanner message={error} />;
 
     return (
-        <div>
-            <h1 className="text-2xl font-bold mb-6">区块 #{block.height}</h1>
+        <div className="space-y-6">
+            <div className="flex items-center gap-4">
+                <Link to="/blocks" className="text-slate-400 hover:text-slate-600">
+                    ← 返回
+                </Link>
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">区块 #{block.height}</h1>
+                    <p className="text-slate-500 mt-1">{formatTimestamp(block.timestamp)}</p>
+                </div>
+            </div>
 
             <ErrorBanner message={error} onDismiss={() => setError('')} />
 
             {/* 区块信息 */}
-            <div className="bg-gray-800 rounded-lg border border-gray-700 p-4 mb-6">
-                <h2 className="text-lg font-semibold mb-4 text-gray-200">区块信息</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <InfoRow label="高度" value={block.height.toString()} />
-                    <InfoRow label="时间" value={formatTimestamp(block.timestamp)} />
-                    <InfoRow label="难度" value={block.difficulty.toString()} />
-                    <InfoRow label="Nonce" value={block.nonce.toString()} />
-                    <InfoRow label="哈希" value={block.hash} mono copyable />
-                    <InfoRow label="前区块哈希" value={block.prevHash} mono copyable />
-                    <InfoRow label="Merkle Root" value={block.merkleRoot || '-'} mono />
-                    <InfoRow label="交易数" value={(block.txs?.length || 0).toString()} />
+            <div className="card">
+                <h2 className="text-lg font-semibold text-slate-800 mb-6">区块信息</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <InfoItem label="高度" value={block.height.toString()} />
+                    <InfoItem label="难度" value={block.difficulty.toString()} />
+                    <InfoItem label="Nonce" value={block.nonce.toLocaleString()} />
+                    <InfoItem label="交易数" value={(block.txs?.length || 0).toString()} />
+                    <InfoItem label="哈希" value={block.hash} mono copyable fullWidth />
+                    <InfoItem label="前区块哈希" value={block.prevHash} mono copyable fullWidth />
+                    {block.merkleRoot && (
+                        <InfoItem label="Merkle Root" value={block.merkleRoot} mono fullWidth />
+                    )}
                 </div>
             </div>
 
             {/* 交易列表 */}
-            <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-                <h2 className="text-lg font-semibold p-4 border-b border-gray-700 text-gray-200">
+            <div className="card">
+                <h2 className="text-lg font-semibold text-slate-800 mb-6">
                     交易列表 ({block.txs?.length || 0})
                 </h2>
-                <table className="w-full">
-                    <thead className="bg-gray-700">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">交易ID</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">发送方</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">接收方</th>
-                            <th className="px-4 py-3 text-right text-sm font-medium text-gray-300">金额</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-700">
-                        {block.txs?.map((tx, i) => (
-                            <tr key={tx.id || i} className="hover:bg-gray-750">
-                                <td className="px-4 py-3 font-mono text-sm">
-                                    <Link
-                                        to={`/tx/${tx.id}`}
-                                        className="text-blue-400 hover:text-blue-300"
-                                    >
-                                        {shortHash(tx.id || '', 10)}
-                                    </Link>
-                                </td>
-                                <td className="px-4 py-3 font-mono text-sm text-gray-300">
-                                    {tx.from ? shortAddress(tx.from, 8) : <span className="text-yellow-500">Coinbase</span>}
-                                </td>
-                                <td className="px-4 py-3 font-mono text-sm text-gray-300">
-                                    {shortAddress(tx.to, 8)}
-                                </td>
-                                <td className="px-4 py-3 text-right font-mono text-green-400">
-                                    {tx.amount}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+
+                <div className="space-y-3">
+                    {block.txs?.map((tx, i) => (
+                        <Link
+                            key={tx.id || i}
+                            to={`/tx/${tx.id}`}
+                            className="block p-4 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors"
+                        >
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    {tx.from ? (
+                                        <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
+                                            💸
+                                        </div>
+                                    ) : (
+                                        <div className="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center">
+                                            🎁
+                                        </div>
+                                    )}
+                                    <div>
+                                        <div className="font-mono text-sm text-slate-600">
+                                            {shortHash(tx.id || '', 12)}
+                                        </div>
+                                        <div className="text-xs text-slate-400 mt-0.5">
+                                            {tx.from ? (
+                                                <>{shortAddress(tx.from, 6)} → {shortAddress(tx.to, 6)}</>
+                                            ) : (
+                                                <span className="text-amber-600">Coinbase 奖励</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <div className="font-semibold text-green-600">+{tx.amount}</div>
+                                    <div className="text-xs text-slate-400">Nonce: {tx.nonce}</div>
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
             </div>
         </div>
     );
 }
 
-// 信息行组件
-function InfoRow({ label, value, mono = false, copyable = false }: {
+// 信息项组件
+function InfoItem({ label, value, mono = false, copyable = false, fullWidth = false }: {
     label: string;
     value: string;
     mono?: boolean;
     copyable?: boolean;
+    fullWidth?: boolean;
 }) {
     return (
-        <div className="flex flex-col">
-            <span className="text-sm text-gray-400 mb-1">{label}</span>
+        <div className={fullWidth ? 'md:col-span-2' : ''}>
+            <div className="text-sm text-slate-500 mb-1">{label}</div>
             <div className="flex items-center gap-2">
-                <span className={`text-gray-200 break-all ${mono ? 'font-mono text-sm' : ''}`}>
+                <span className={`text-slate-800 break-all ${mono ? 'font-mono text-sm bg-slate-50 px-3 py-2 rounded-lg' : 'font-semibold'}`}>
                     {value}
                 </span>
-                {copyable && value && value !== '-' && <CopyButton text={value} />}
+                {copyable && <CopyButton text={value} />}
             </div>
         </div>
     );

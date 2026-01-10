@@ -13,7 +13,6 @@ export default function Peers() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // 获取 peers
     const fetchPeers = async () => {
         try {
             const { peers } = await api.getPeers();
@@ -35,50 +34,50 @@ export default function Peers() {
     if (loading) return <Loading />;
 
     return (
-        <div>
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="text-2xl font-bold">连接节点</h1>
-                <span className="text-gray-400">
-                    {peers.length} 个节点
-                </span>
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">网络节点</h1>
+                    <p className="text-slate-500 mt-1">P2P 网络连接状态</p>
+                </div>
+                <div className="px-4 py-2 bg-green-50 text-green-700 rounded-xl font-medium">
+                    {peers.length} 个节点在线
+                </div>
             </div>
 
             <ErrorBanner message={error} onDismiss={() => setError('')} />
 
-            <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-                <table className="w-full">
-                    <thead className="bg-gray-700">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">地址</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">最后活跃</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">状态</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-700">
-                        {peers.map((peer) => (
-                            <tr key={peer.addr} className="hover:bg-gray-750">
-                                <td className="px-4 py-3 font-mono text-sm text-gray-200">
-                                    {peer.addr}
-                                </td>
-                                <td className="px-4 py-3 text-sm text-gray-400">
-                                    {formatRelativeTime(peer.lastSeen)}
-                                </td>
-                                <td className="px-4 py-3">
-                                    <span className="px-2 py-1 bg-green-600/20 text-green-400 rounded text-xs">
-                                        已连接
-                                    </span>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-
-                {peers.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                        暂无连接的节点
-                    </div>
-                )}
-            </div>
+            {peers.length > 0 ? (
+                <div className="grid gap-4">
+                    {peers.map((peer) => (
+                        <div key={peer.addr} className="card card-hover">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-xl">
+                                        🌐
+                                    </div>
+                                    <div>
+                                        <div className="font-mono text-slate-800">{peer.addr}</div>
+                                        <div className="text-sm text-slate-500 mt-0.5">
+                                            最后活跃: {formatRelativeTime(peer.lastSeen)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    <span className="text-sm text-green-600">已连接</span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="card text-center py-16">
+                    <div className="text-6xl mb-4">🔗</div>
+                    <div className="text-slate-500">暂无连接的节点</div>
+                    <p className="text-sm text-slate-400 mt-2">启动其他节点后将自动发现</p>
+                </div>
+            )}
         </div>
     );
 }

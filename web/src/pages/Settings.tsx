@@ -8,13 +8,11 @@ export default function Settings() {
     const { showToast, ToastComponent } = useToast();
     const [newNode, setNewNode] = useState('');
 
-    // 添加节点
     const handleAddNode = () => {
         if (!newNode.trim()) return;
 
-        // 简单验证 URL 格式
         if (!newNode.startsWith('http://') && !newNode.startsWith('https://')) {
-            showToast('请输入有效的 URL（以 http:// 或 https:// 开头）', 'error');
+            showToast('请输入有效的 URL', 'error');
             return;
         }
 
@@ -23,14 +21,12 @@ export default function Settings() {
         showToast('节点已添加', 'success');
     };
 
-    // 删除节点
     const handleRemoveNode = (url: string) => {
         if (nodes.length <= 1) {
             showToast('至少保留一个节点', 'error');
             return;
         }
         if (url === currentNode) {
-            // 切换到其他节点
             const other = nodes.find((n) => n !== url);
             if (other) setCurrentNode(other);
         }
@@ -39,44 +35,43 @@ export default function Settings() {
     };
 
     return (
-        <div>
-            <h1 className="text-2xl font-bold mb-6">设置</h1>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-slate-800">设置</h1>
+                <p className="text-slate-500 mt-1">管理节点连接和应用配置</p>
+            </div>
 
             {/* 节点管理 */}
-            <div className="bg-gray-800 rounded-lg border border-gray-700 p-6 mb-6">
-                <h2 className="text-lg font-semibold mb-4">节点管理</h2>
+            <div className="card">
+                <h2 className="text-lg font-semibold text-slate-800 mb-6">节点管理</h2>
 
                 {/* 添加节点 */}
-                <div className="flex gap-2 mb-4">
+                <div className="flex gap-3 mb-6">
                     <input
                         type="text"
                         value={newNode}
                         onChange={(e) => setNewNode(e.target.value)}
                         placeholder="http://127.0.0.1:8004"
-                        className="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2 
-                       focus:outline-none focus:border-blue-500"
+                        className="input flex-1"
                         onKeyDown={(e) => e.key === 'Enter' && handleAddNode()}
                     />
-                    <button
-                        onClick={handleAddNode}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded transition-colors"
-                    >
-                        添加
+                    <button onClick={handleAddNode} className="btn btn-primary">
+                        添加节点
                     </button>
                 </div>
 
                 {/* 节点列表 */}
-                <div className="space-y-2">
+                <div className="space-y-3">
                     {nodes.map((node) => (
                         <div
                             key={node}
-                            className={`flex items-center justify-between p-3 rounded border
+                            className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all
                           ${node === currentNode
-                                    ? 'bg-blue-900/30 border-blue-700'
-                                    : 'bg-gray-700/50 border-gray-600'
+                                    ? 'bg-blue-50 border-blue-200'
+                                    : 'bg-slate-50 border-transparent hover:border-slate-200'
                                 }`}
                         >
-                            <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-4 cursor-pointer flex-1">
                                 <input
                                     type="radio"
                                     name="currentNode"
@@ -84,14 +79,16 @@ export default function Settings() {
                                     onChange={() => setCurrentNode(node)}
                                     className="w-4 h-4 text-blue-600"
                                 />
-                                <span className="font-mono text-sm">{node}</span>
-                                {node === currentNode && (
-                                    <span className="px-2 py-0.5 bg-blue-600 text-xs rounded">当前</span>
-                                )}
-                            </div>
+                                <div>
+                                    <div className="font-mono text-slate-700">{node}</div>
+                                    {node === currentNode && (
+                                        <span className="text-xs text-blue-600">当前连接</span>
+                                    )}
+                                </div>
+                            </label>
                             <button
                                 onClick={() => handleRemoveNode(node)}
-                                className="text-red-400 hover:text-red-300 text-sm"
+                                className="btn btn-danger text-sm"
                             >
                                 删除
                             </button>
@@ -101,14 +98,27 @@ export default function Settings() {
             </div>
 
             {/* 关于 */}
-            <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                <h2 className="text-lg font-semibold mb-4">关于</h2>
-                <div className="text-gray-400 space-y-2">
-                    <p>Mini-Chain 区块链浏览器</p>
-                    <p>一个用于学习区块链原理的最小实现</p>
-                    <p className="text-sm">
-                        功能：PoW 共识 | Account Model | Ed25519 签名 | HTTP P2P
+            <div className="card">
+                <h2 className="text-lg font-semibold text-slate-800 mb-4">关于</h2>
+                <div className="space-y-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg">
+                            ⛓
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-slate-800">Mini-Chain</h3>
+                            <p className="text-slate-500">区块链浏览器 v1.0</p>
+                        </div>
+                    </div>
+                    <p className="text-slate-600">
+                        一个用于学习区块链原理的最小实现，支持 PoW 共识、Account Model、Ed25519 签名和 HTTP P2P 网络。
                     </p>
+                    <div className="flex gap-2 flex-wrap">
+                        <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">PoW</span>
+                        <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">Account Model</span>
+                        <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">Ed25519</span>
+                        <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm">HTTP P2P</span>
+                    </div>
                 </div>
             </div>
 

@@ -14,11 +14,9 @@ export default function Blocks() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // 获取区块列表
     const fetchBlocks = async () => {
         try {
             const { blocks } = await api.getChain();
-            // 逆序显示（最新在上）
             setBlocks([...blocks].reverse());
             setError('');
         } catch (err) {
@@ -37,39 +35,55 @@ export default function Blocks() {
     if (loading) return <Loading />;
 
     return (
-        <div>
-            <h1 className="text-2xl font-bold mb-6">区块列表</h1>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-slate-800">区块列表</h1>
+                <p className="text-slate-500 mt-1">共 {blocks.length} 个区块</p>
+            </div>
 
             <ErrorBanner message={error} onDismiss={() => setError('')} />
 
-            <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <div className="table-container">
                 <table className="w-full">
-                    <thead className="bg-gray-700">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">高度</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">哈希</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">交易数</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-300">时间</th>
+                    <thead>
+                        <tr className="border-b border-slate-100">
+                            <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600">高度</th>
+                            <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600">哈希</th>
+                            <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600">交易数</th>
+                            <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600">时间</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-700">
-                        {blocks.map((block) => (
-                            <tr key={block.hash} className="hover:bg-gray-750">
-                                <td className="px-4 py-3">
+                    <tbody>
+                        {blocks.map((block, i) => (
+                            <tr
+                                key={block.hash}
+                                className={`border-b border-slate-50 hover:bg-slate-50 transition-colors
+                           ${i === 0 ? 'bg-blue-50/50' : ''}`}
+                            >
+                                <td className="px-6 py-4">
                                     <Link
                                         to={`/blocks/${block.height}`}
-                                        className="text-blue-400 hover:text-blue-300 font-mono"
+                                        className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold"
                                     >
-                                        #{block.height}
+                                        <span className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-sm">
+                                            {block.height}
+                                        </span>
+                                        {i === 0 && (
+                                            <span className="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full">
+                                                最新
+                                            </span>
+                                        )}
                                     </Link>
                                 </td>
-                                <td className="px-4 py-3 font-mono text-sm text-gray-300">
-                                    {shortHash(block.hash, 12)}
+                                <td className="px-6 py-4 font-mono text-sm text-slate-500">
+                                    {shortHash(block.hash, 16)}
                                 </td>
-                                <td className="px-4 py-3 text-gray-300">
-                                    {block.txs?.length || 0}
+                                <td className="px-6 py-4">
+                                    <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-sm">
+                                        {block.txs?.length || 0} 笔
+                                    </span>
                                 </td>
-                                <td className="px-4 py-3 text-sm text-gray-400">
+                                <td className="px-6 py-4 text-sm text-slate-500">
                                     {formatTimestamp(block.timestamp)}
                                 </td>
                             </tr>
@@ -78,7 +92,7 @@ export default function Blocks() {
                 </table>
 
                 {blocks.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
+                    <div className="text-center py-12 text-slate-400">
                         暂无区块
                     </div>
                 )}

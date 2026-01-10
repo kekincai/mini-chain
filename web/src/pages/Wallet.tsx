@@ -10,7 +10,6 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { LoadingButton } from '../components/Loading';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../components/Toast';
-import { shortAddress } from '../utils/format';
 
 export default function Wallet() {
     const { currentNode } = useNodeStore();
@@ -39,7 +38,6 @@ export default function Wallet() {
             const { accounts } = await api.getState();
             const acc = accounts[address];
             setAccount(acc || { balance: 0, nonce: 0 });
-            // 自动填充下一个 nonce
             if (acc) {
                 setNonce((acc.nonce + 1).toString());
             } else {
@@ -56,7 +54,6 @@ export default function Wallet() {
         return () => clearInterval(interval);
     }, [address, currentNode]);
 
-    // 生成新钱包
     const handleCreateWallet = async () => {
         setLoading(true);
         try {
@@ -70,7 +67,6 @@ export default function Wallet() {
         }
     };
 
-    // 导入钱包
     const handleImportWallet = async () => {
         if (!importKey.trim()) return;
         setImporting(true);
@@ -86,7 +82,6 @@ export default function Wallet() {
         }
     };
 
-    // 发送交易
     const handleSendTx = async () => {
         if (!address || !privKey || !pubKey) return;
         if (!toAddress || !amount || !nonce) {
@@ -102,10 +97,8 @@ export default function Wallet() {
             const amountNum = parseInt(amount);
             const nonceNum = parseInt(nonce);
 
-            // 签名
             const sig = await signTx(privKey, address, toAddress, amountNum, nonceNum, timestamp);
 
-            // 发送交易
             const result = await api.postTx({
                 from: address,
                 to: toAddress,
@@ -117,10 +110,9 @@ export default function Wallet() {
             });
 
             if (result.accepted) {
-                showToast(`交易已提交: ${result.txid?.slice(0, 16)}...`, 'success');
+                showToast(`交易已提交`, 'success');
                 setToAddress('');
                 setAmount('');
-                // 更新 nonce
                 setNonce((nonceNum + 1).toString());
             } else {
                 setError(result.error || '交易被拒绝');
@@ -133,33 +125,42 @@ export default function Wallet() {
     };
 
     return (
-        <div>
-            <h1 className="text-2xl font-bold mb-6">钱包</h1>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-slate-800">钱包</h1>
+                <p className="text-slate-500 mt-1">管理您的数字资产</p>
+            </div>
 
             <ErrorBanner message={error} onDismiss={() => setError('')} />
 
             {!address ? (
                 // 未创建钱包
-                <div className="space-y-6">
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                        <h2 className="text-lg font-semibold mb-4">创建新钱包</h2>
+                <div className="grid md:grid-cols-2 gap-6">
+                    <div className="card text-center py-12">
+                        <div className="text-6xl mb-4">🔐</div>
+                        <h2 className="text-xl font-semibold text-slate-800 mb-2">创建新钱包</h2>
+                        <p className="text-slate-500 mb-6">生成全新的 Ed25519 密钥对</p>
                         <LoadingButton loading={loading} onClick={handleCreateWallet}>
-                            生成 Ed25519 密钥对
+                            生成钱包
                         </LoadingButton>
                     </div>
 
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                        <h2 className="text-lg font-semibold mb-4">导入已有钱包</h2>
-                        <div className="flex gap-2">
+                    <div className="card">
+                        <h2 className="text-xl font-semibold text-slate-800 mb-2">导入钱包</h2>
+                        <p className="text-slate-500 mb-6">使用已有的私钥恢复钱包</p>
+                        <div className="space-y-4">
                             <input
                                 type="password"
                                 value={importKey}
                                 onChange={(e) => setImportKey(e.target.value)}
                                 placeholder="粘贴私钥 (Base64)"
-                                className="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2 
-                           focus:outline-none focus:border-blue-500"
+                                className="input"
                             />
-                            <LoadingButton loading={importing} onClick={handleImportWallet}>
+                            <LoadingButton
+                                loading={importing}
+                                onClick={handleImportWallet}
+                                className="w-full"
+                            >
                                 导入
                             </LoadingButton>
                         </div>
@@ -168,111 +169,102 @@ export default function Wallet() {
             ) : (
                 // 已有钱包
                 <div className="space-y-6">
-                    {/* 钱包信息 */}
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold">钱包信息</h2>
+                    {/* 余额卡片 */}
+                    <div className="card bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <div className="text-blue-100 text-sm mb-1">可用余额</div>
+                                <div className="text-4xl font-bold">{account?.balance ?? 0}</div>
+                            </div>
                             <button
                                 onClick={clearWallet}
-                                className="text-sm text-red-400 hover:text-red-300"
+                                className="text-sm text-blue-200 hover:text-white transition-colors"
                             >
-                                清空钱包
+                                退出钱包
                             </button>
                         </div>
-
-                        <div className="space-y-3">
-                            <div>
-                                <span className="text-sm text-gray-400">地址</span>
-                                <div className="flex items-center gap-2 mt-1">
-                                    <span className="font-mono text-sm break-all">{address}</span>
-                                    <CopyButton text={address} />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <span className="text-sm text-gray-400">余额</span>
-                                    <div className="text-2xl font-bold text-green-400">
-                                        {account?.balance ?? '-'}
-                                    </div>
-                                </div>
-                                <div>
-                                    <span className="text-sm text-gray-400">Nonce</span>
-                                    <div className="text-2xl font-mono">
-                                        {account?.nonce ?? '-'}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <span className="text-sm text-gray-400">私钥</span>
-                                <div className="flex items-center gap-2 mt-1">
-                                    <span className="font-mono text-sm">
-                                        {showPrivKey ? privKey : '••••••••••••••••'}
-                                    </span>
-                                    <button
-                                        onClick={() => setShowPrivKey(!showPrivKey)}
-                                        className="text-xs text-blue-400 hover:text-blue-300"
-                                    >
-                                        {showPrivKey ? '隐藏' : '显示'}
-                                    </button>
-                                    {privKey && <CopyButton text={privKey} />}
-                                </div>
+                        <div className="mt-6 pt-6 border-t border-white/20">
+                            <div className="text-blue-100 text-sm mb-1">钱包地址</div>
+                            <div className="flex items-center gap-2">
+                                <code className="text-sm break-all">{address}</code>
+                                <CopyButton text={address} className="bg-white/20 hover:bg-white/30 text-white" />
                             </div>
                         </div>
                     </div>
 
-                    {/* 转账表单 */}
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                        <h2 className="text-lg font-semibold mb-4">发送交易</h2>
-
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm text-gray-400 mb-1">接收地址</label>
-                                <input
-                                    type="text"
-                                    value={toAddress}
-                                    onChange={(e) => setToAddress(e.target.value)}
-                                    placeholder="输入接收方地址"
-                                    className="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 
-                             focus:outline-none focus:border-blue-500 font-mono text-sm"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
+                    <div className="grid md:grid-cols-2 gap-6">
+                        {/* 钱包信息 */}
+                        <div className="card">
+                            <h2 className="text-lg font-semibold text-slate-800 mb-4">钱包信息</h2>
+                            <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">金额</label>
-                                    <input
-                                        type="number"
-                                        value={amount}
-                                        onChange={(e) => setAmount(e.target.value)}
-                                        placeholder="0"
-                                        min="1"
-                                        className="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 
-                               focus:outline-none focus:border-blue-500"
-                                    />
+                                    <div className="text-sm text-slate-500 mb-1">当前 Nonce</div>
+                                    <div className="font-mono text-lg">{account?.nonce ?? 0}</div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm text-gray-400 mb-1">Nonce</label>
-                                    <input
-                                        type="number"
-                                        value={nonce}
-                                        onChange={(e) => setNonce(e.target.value)}
-                                        placeholder="1"
-                                        min="1"
-                                        className="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 
-                               focus:outline-none focus:border-blue-500"
-                                    />
+                                    <div className="text-sm text-slate-500 mb-1">私钥</div>
+                                    <div className="flex items-center gap-2">
+                                        <code className="text-xs bg-slate-100 px-3 py-2 rounded-lg flex-1 truncate">
+                                            {showPrivKey ? privKey : '••••••••••••••••••••••••'}
+                                        </code>
+                                        <button
+                                            onClick={() => setShowPrivKey(!showPrivKey)}
+                                            className="btn btn-secondary text-xs"
+                                        >
+                                            {showPrivKey ? '隐藏' : '显示'}
+                                        </button>
+                                        {privKey && <CopyButton text={privKey} />}
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <LoadingButton
-                                loading={sending}
-                                onClick={handleSendTx}
-                                className="w-full"
-                            >
-                                签名并发送
-                            </LoadingButton>
+                        {/* 转账表单 */}
+                        <div className="card">
+                            <h2 className="text-lg font-semibold text-slate-800 mb-4">发送交易</h2>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm text-slate-600 mb-1">接收地址</label>
+                                    <input
+                                        type="text"
+                                        value={toAddress}
+                                        onChange={(e) => setToAddress(e.target.value)}
+                                        placeholder="输入接收方地址"
+                                        className="input font-mono text-sm"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm text-slate-600 mb-1">金额</label>
+                                        <input
+                                            type="number"
+                                            value={amount}
+                                            onChange={(e) => setAmount(e.target.value)}
+                                            placeholder="0"
+                                            min="1"
+                                            className="input"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm text-slate-600 mb-1">Nonce</label>
+                                        <input
+                                            type="number"
+                                            value={nonce}
+                                            onChange={(e) => setNonce(e.target.value)}
+                                            placeholder="1"
+                                            min="1"
+                                            className="input"
+                                        />
+                                    </div>
+                                </div>
+                                <LoadingButton
+                                    loading={sending}
+                                    onClick={handleSendTx}
+                                    className="w-full"
+                                >
+                                    签名并发送
+                                </LoadingButton>
+                            </div>
                         </div>
                     </div>
                 </div>

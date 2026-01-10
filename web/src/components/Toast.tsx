@@ -19,18 +19,27 @@ export function Toast({ message, type = 'info', duration = 3000, onClose }: Toas
         return () => clearTimeout(timer);
     }, [duration, onClose]);
 
-    const bgColor = {
-        success: 'bg-green-600',
-        error: 'bg-red-600',
-        info: 'bg-blue-600',
+    const styles = {
+        success: 'bg-green-500 text-white',
+        error: 'bg-red-500 text-white',
+        info: 'bg-slate-800 text-white',
+    }[type];
+
+    const icons = {
+        success: '✓',
+        error: '✕',
+        info: 'ℹ',
     }[type];
 
     return (
         <div
-            className={`fixed bottom-4 right-4 px-4 py-3 rounded shadow-lg text-white
-                  transition-opacity duration-300 ${bgColor}
-                  ${visible ? 'opacity-100' : 'opacity-0'}`}
+            className={`fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg
+                  flex items-center gap-3 transition-all duration-300 ${styles}
+                  ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}
         >
+            <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm">
+                {icons}
+            </span>
             {message}
         </div>
     );
