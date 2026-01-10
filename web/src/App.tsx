@@ -1,94 +1,122 @@
-// 主应用组件
+// 主应用组件 - Notion 风格
 import { Routes, Route, NavLink, useLocation } from 'react-router-dom';
-import { NodeSelector } from './components/NodeSelector';
+import {
+    LayoutDashboard,
+    Box,
+    Clock,
+    Wallet,
+    Pickaxe,
+    Globe,
+    Settings,
+    ChevronDown
+} from 'lucide-react';
+import { useNodeStore } from './store/nodeStore';
 import Dashboard from './pages/Dashboard';
 import Blocks from './pages/Blocks';
 import BlockDetail from './pages/BlockDetail';
 import Mempool from './pages/Mempool';
 import TxDetail from './pages/TxDetail';
-import Wallet from './pages/Wallet';
+import WalletPage from './pages/Wallet';
 import Miner from './pages/Miner';
 import Peers from './pages/Peers';
-import Settings from './pages/Settings';
+import SettingsPage from './pages/Settings';
 
 // 导航项配置
 const navItems = [
-    { path: '/', label: '概览', icon: '📊' },
-    { path: '/blocks', label: '区块', icon: '🧱' },
-    { path: '/mempool', label: '交易池', icon: '📋' },
-    { path: '/wallet', label: '钱包', icon: '💼' },
-    { path: '/miner', label: '挖矿', icon: '⛏️' },
-    { path: '/peers', label: '节点', icon: '🌐' },
-    { path: '/settings', label: '设置', icon: '⚙️' },
+    { path: '/', label: '概览', icon: LayoutDashboard },
+    { path: '/blocks', label: '区块', icon: Box },
+    { path: '/mempool', label: '交易池', icon: Clock },
+    { path: '/wallet', label: '钱包', icon: Wallet },
+    { path: '/miner', label: '挖矿', icon: Pickaxe },
+    { path: '/peers', label: '节点', icon: Globe },
+    { path: '/settings', label: '设置', icon: Settings },
 ];
 
 export default function App() {
     const location = useLocation();
+    const { currentNode, nodes, setCurrentNode } = useNodeStore();
 
     return (
-        <div className="min-h-screen">
-            {/* 顶部导航 */}
-            <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="flex items-center justify-between h-16">
-                        {/* Logo */}
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-blue-500/25">
-                                ⛓
-                            </div>
-                            <div>
-                                <h1 className="font-bold text-slate-800">Mini-Chain</h1>
-                                <p className="text-xs text-slate-500">区块链浏览器</p>
-                            </div>
-                        </div>
+        <div className="min-h-screen flex">
+            {/* 侧边栏 */}
+            <aside className="w-60 border-r border-[#e9e9e7] bg-[#fbfbfa] flex flex-col">
+                {/* Logo */}
+                <div className="p-4 flex items-center gap-3">
+                    <div className="w-8 h-8 bg-[#37352f] rounded flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">M</span>
+                    </div>
+                    <span className="font-semibold text-[#37352f]">Mini-Chain</span>
+                </div>
 
-                        {/* 节点选择器 */}
-                        <NodeSelector />
+                {/* 节点选择 */}
+                <div className="px-3 mb-2">
+                    <div className="relative">
+                        <select
+                            value={currentNode}
+                            onChange={(e) => setCurrentNode(e.target.value)}
+                            className="w-full px-3 py-2 pr-8 text-sm rounded-md hover:bg-[#efefef] 
+                         transition-colors cursor-pointer text-[#37352f]"
+                        >
+                            {nodes.map((node) => (
+                                <option key={node} value={node}>
+                                    {node.replace('http://', '')}
+                                </option>
+                            ))}
+                        </select>
+                        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-[#787774] pointer-events-none" />
                     </div>
                 </div>
-            </header>
 
-            <div className="max-w-7xl mx-auto px-6 py-6 flex gap-6">
-                {/* 侧边导航 */}
-                <aside className="w-48 flex-shrink-0">
-                    <nav className="sticky top-24 space-y-1">
-                        {navItems.map((item) => {
-                            const isActive = item.path === '/'
-                                ? location.pathname === '/'
-                                : location.pathname.startsWith(item.path);
-                            return (
-                                <NavLink
-                                    key={item.path}
-                                    to={item.path}
-                                    className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200
-                    ${isActive
-                                            ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/25'
-                                            : 'text-slate-600 hover:bg-slate-100'
-                                        }`}
-                                >
-                                    <span className="text-lg">{item.icon}</span>
-                                    <span className="font-medium">{item.label}</span>
-                                </NavLink>
-                            );
-                        })}
-                    </nav>
-                </aside>
+                {/* 导航 */}
+                <nav className="flex-1 px-2 py-3">
+                    {navItems.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = item.path === '/'
+                            ? location.pathname === '/'
+                            : location.pathname.startsWith(item.path);
+                        return (
+                            <NavLink
+                                key={item.path}
+                                to={item.path}
+                                className={`flex items-center gap-3 px-3 py-2 rounded-md mb-1
+                           text-[15px] transition-colors duration-100
+                           ${isActive
+                                        ? 'bg-[#efefef] text-[#37352f] font-medium'
+                                        : 'text-[#787774] hover:bg-[#f7f6f3]'
+                                    }`}
+                            >
+                                <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                                <span>{item.label}</span>
+                            </NavLink>
+                        );
+                    })}
+                </nav>
 
-                {/* 主内容区 */}
-                <main className="flex-1 min-w-0">
+                {/* 底部状态 */}
+                <div className="p-3 border-t border-[#e9e9e7]">
+                    <div className="flex items-center gap-2 text-xs text-[#787774]">
+                        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span>已连接</span>
+                    </div>
+                </div>
+            </aside>
+
+            {/* 主内容区 */}
+            <main className="flex-1 overflow-auto">
+                <div className="max-w-4xl mx-auto px-12 py-10">
                     <Routes>
                         <Route path="/" element={<Dashboard />} />
                         <Route path="/blocks" element={<Blocks />} />
                         <Route path="/blocks/:height" element={<BlockDetail />} />
                         <Route path="/mempool" element={<Mempool />} />
                         <Route path="/tx/:txid" element={<TxDetail />} />
-                        <Route path="/wallet" element={<Wallet />} />
+                        <Route path="/wallet" element={<WalletPage />} />
                         <Route path="/miner" element={<Miner />} />
                         <Route path="/peers" element={<Peers />} />
-                        <Route path="/settings" element={<Settings />} />
+                        <Route path="/settings" element={<SettingsPage />} />
                     </Routes>
-                </main>
-            </div>
+                </div>
+            </main>
         </div>
     );
 }

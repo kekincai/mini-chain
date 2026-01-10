@@ -9,11 +9,12 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@noble/ed25519": "^2.1.0",
+        "lucide-react": "^0.562.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "react-router-dom": "^6.20.0",
-        "zustand": "^4.4.7",
-        "@noble/ed25519": "^2.1.0"
+        "zustand": "^4.4.7"
     },
     "devDependencies": {
         "@types/react": "^18.2.37",

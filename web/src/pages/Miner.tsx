@@ -1,9 +1,9 @@
-// 挖矿页面
+// 挖矿页面 - Notion 风格
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Pickaxe, ArrowRight, Loader2 } from 'lucide-react';
 import { api } from '../api/client';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { LoadingButton } from '../components/Loading';
 import { useToast } from '../components/Toast';
 
 export default function Miner() {
@@ -35,7 +35,7 @@ export default function Miner() {
                     height: res.height || 0,
                     duration,
                 });
-                showToast(`挖矿成功！`, 'success');
+                showToast('挖矿成功！', 'success');
             } else {
                 setError(res.error || '挖矿失败');
             }
@@ -47,76 +47,81 @@ export default function Miner() {
     };
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">挖矿</h1>
-                <p className="text-slate-500 mt-1">执行工作量证明，生成新区块</p>
-            </div>
+        <div>
+            <h1 className="text-3xl font-bold text-[#37352f] mb-2">挖矿</h1>
+            <p className="text-[#787774] mb-8">执行工作量证明，生成新区块</p>
 
             <ErrorBanner message={error} onDismiss={() => setError('')} />
 
-            <div className="card text-center py-12">
-                <div className="text-8xl mb-6">⛏️</div>
-                <h2 className="text-xl font-semibold text-slate-800 mb-2">开始挖矿</h2>
-                <p className="text-slate-500 mb-8 max-w-md mx-auto">
+            <div className="border border-[#e9e9e7] rounded-lg p-8 text-center mb-6">
+                <div className="w-16 h-16 bg-[#f7f6f3] rounded-lg flex items-center justify-center mx-auto mb-6">
+                    <Pickaxe className="w-8 h-8 text-[#787774]" />
+                </div>
+                <h2 className="text-xl font-semibold text-[#37352f] mb-2">开始挖矿</h2>
+                <p className="text-[#787774] mb-8 max-w-md mx-auto">
                     点击下方按钮触发 PoW 计算。节点将从交易池选择交易，寻找有效的 Nonce，生成新区块。
                 </p>
 
-                <LoadingButton
-                    loading={mining}
+                <button
                     onClick={handleMine}
-                    className="text-lg px-8 py-3"
+                    disabled={mining}
+                    className={`notion-btn notion-btn-primary px-8 py-3 text-base
+                     ${mining ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                    {mining ? '计算中...' : '开始挖矿'}
-                </LoadingButton>
+                    {mining ? (
+                        <>
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                            计算中...
+                        </>
+                    ) : (
+                        '开始挖矿'
+                    )}
+                </button>
 
                 {mining && (
-                    <div className="mt-8">
-                        <div className="inline-flex items-center gap-3 px-6 py-3 bg-blue-50 text-blue-700 rounded-xl">
-                            <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            正在寻找有效 Nonce...
-                        </div>
+                    <div className="mt-6 text-sm text-[#787774]">
+                        正在寻找有效 Nonce...
                     </div>
                 )}
             </div>
 
             {/* 挖矿结果 */}
             {result && (
-                <div className="card bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
-                    <div className="text-center">
-                        <div className="text-6xl mb-4">🎉</div>
-                        <h2 className="text-2xl font-bold text-green-700 mb-6">挖矿成功！</h2>
+                <div className="border border-[#e9e9e7] rounded-lg overflow-hidden">
+                    <div className="px-6 py-4 bg-[#dbeddb] border-b border-[#c3e0c3]">
+                        <h2 className="font-semibold text-[#1e7b34]">🎉 挖矿成功！</h2>
                     </div>
 
-                    <div className="grid md:grid-cols-3 gap-6 mb-6">
-                        <div className="text-center p-4 bg-white rounded-xl">
-                            <div className="text-sm text-slate-500 mb-1">区块高度</div>
-                            <div className="text-2xl font-bold text-slate-800">#{result.height}</div>
+                    <div className="p-6">
+                        <div className="grid grid-cols-3 gap-6 mb-6">
+                            <div>
+                                <div className="text-sm text-[#787774] mb-1">区块高度</div>
+                                <div className="text-2xl font-bold text-[#37352f]">#{result.height}</div>
+                            </div>
+                            <div>
+                                <div className="text-sm text-[#787774] mb-1">耗时</div>
+                                <div className="text-2xl font-bold text-[#37352f]">{result.duration} ms</div>
+                            </div>
+                            <div>
+                                <div className="text-sm text-[#787774] mb-1">奖励</div>
+                                <div className="text-2xl font-bold text-[#1e7b34]">+50</div>
+                            </div>
                         </div>
-                        <div className="text-center p-4 bg-white rounded-xl">
-                            <div className="text-sm text-slate-500 mb-1">耗时</div>
-                            <div className="text-2xl font-bold text-slate-800">{result.duration} ms</div>
-                        </div>
-                        <div className="text-center p-4 bg-white rounded-xl">
-                            <div className="text-sm text-slate-500 mb-1">奖励</div>
-                            <div className="text-2xl font-bold text-green-600">+50</div>
-                        </div>
-                    </div>
 
-                    <div className="p-4 bg-white rounded-xl mb-6">
-                        <div className="text-sm text-slate-500 mb-1">区块哈希</div>
-                        <code className="text-sm text-slate-700 break-all">{result.hash}</code>
-                    </div>
+                        <div className="mb-6">
+                            <div className="text-sm text-[#787774] mb-1">区块哈希</div>
+                            <code className="block text-sm text-[#37352f] bg-[#f7f6f3] px-4 py-3 rounded break-all">
+                                {result.hash}
+                            </code>
+                        </div>
 
-                    <button
-                        onClick={() => navigate(`/blocks/${result.height}`)}
-                        className="btn btn-primary w-full"
-                    >
-                        查看区块详情 →
-                    </button>
+                        <button
+                            onClick={() => navigate(`/blocks/${result.height}`)}
+                            className="notion-btn notion-btn-secondary w-full"
+                        >
+                            查看区块详情 <ArrowRight className="w-4 h-4" />
+                        </button>
+                    </div>
                 </div>
             )}
 

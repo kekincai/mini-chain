@@ -1,5 +1,6 @@
-// Toast 通知组件
+// Toast 通知 - Notion 风格
 import { useEffect, useState } from 'react';
+import { CheckCircle, XCircle, Info } from 'lucide-react';
 
 interface ToastProps {
     message: string;
@@ -14,38 +15,30 @@ export function Toast({ message, type = 'info', duration = 3000, onClose }: Toas
     useEffect(() => {
         const timer = setTimeout(() => {
             setVisible(false);
-            setTimeout(onClose, 300);
+            setTimeout(onClose, 200);
         }, duration);
         return () => clearTimeout(timer);
     }, [duration, onClose]);
 
-    const styles = {
-        success: 'bg-green-500 text-white',
-        error: 'bg-red-500 text-white',
-        info: 'bg-slate-800 text-white',
-    }[type];
-
     const icons = {
-        success: '✓',
-        error: '✕',
-        info: 'ℹ',
-    }[type];
+        success: <CheckCircle className="w-4 h-4 text-green-600" />,
+        error: <XCircle className="w-4 h-4 text-[#e03e3e]" />,
+        info: <Info className="w-4 h-4 text-[#2383e2]" />,
+    };
 
     return (
         <div
-            className={`fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg
-                  flex items-center gap-3 transition-all duration-300 ${styles}
+            className={`fixed bottom-6 right-6 flex items-center gap-3 px-4 py-3 
+                  bg-white border border-[#e9e9e7] rounded-lg shadow-lg
+                  transition-all duration-200
                   ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}
         >
-            <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm">
-                {icons}
-            </span>
-            {message}
+            {icons[type]}
+            <span className="text-sm text-[#37352f]">{message}</span>
         </div>
     );
 }
 
-// Toast 管理 Hook
 export function useToast() {
     const [toast, setToast] = useState<{
         message: string;

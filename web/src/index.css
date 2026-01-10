@@ -3,65 +3,87 @@
 @tailwind utilities;
 
 :root {
-    --primary: #3b82f6;
-    --primary-dark: #2563eb;
+    --notion-text: #37352f;
+    --notion-text-light: #787774;
+    --notion-bg: #ffffff;
+    --notion-bg-hover: #f7f6f3;
+    --notion-bg-active: #efefef;
+    --notion-border: #e9e9e7;
+    --notion-blue: #2383e2;
+    --notion-blue-bg: #e7f3ff;
 }
 
 body {
-    @apply bg-gradient-to-br from-slate-50 to-blue-50 text-slate-700 min-h-screen;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-white text-[#37352f];
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* 卡片样式 */
-.card {
-    @apply bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6;
+/* Notion 风格选择框 */
+select {
+    @apply appearance-none bg-transparent cursor-pointer;
 }
 
-.card-hover {
-    @apply transition-all duration-200 hover:shadow-md hover:border-slate-300;
-}
-
-/* 按钮样式 */
-.btn {
-    @apply px-4 py-2.5 rounded-xl font-medium transition-all duration-200;
-}
-
-.btn-primary {
-    @apply bg-blue-500 text-white hover:bg-blue-600 active:scale-[0.98] shadow-sm;
-}
-
-.btn-secondary {
-    @apply bg-slate-100 text-slate-700 hover:bg-slate-200;
-}
-
-.btn-danger {
-    @apply bg-red-50 text-red-600 hover:bg-red-100;
-}
-
-/* 输入框 */
-.input {
-    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all duration-200;
-}
-
-/* 表格 */
-.table-container {
-    @apply bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden;
-}
-
-/* 滚动条 */
+/* Notion 风格滚动条 */
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 10px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    @apply bg-slate-100;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 rounded-full;
+    @apply bg-gray-300 rounded-full;
+    border: 3px solid white;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-400;
+    @apply bg-gray-400;
+}
+
+/* Notion 风格输入框 */
+.notion-input {
+    @apply w-full px-3 py-2 rounded-md border border-[#e9e9e7] bg-white text-[#37352f] placeholder-[#a4a4a2] focus:outline-none focus:ring-2 focus:ring-[#2383e2]/20 focus:border-[#2383e2] transition-all duration-150;
+}
+
+/* Notion 风格按钮 */
+.notion-btn {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-150;
+}
+
+.notion-btn-primary {
+    @apply bg-[#2383e2] text-white hover:bg-[#0b6bcb];
+}
+
+.notion-btn-secondary {
+    @apply bg-[#f7f6f3] text-[#37352f] hover:bg-[#efefef];
+}
+
+.notion-btn-ghost {
+    @apply text-[#787774] hover:bg-[#f7f6f3];
+}
+
+.notion-btn-danger {
+    @apply text-[#e03e3e] hover:bg-[#fbe4e4];
+}
+
+/* Notion 风格卡片 */
+.notion-card {
+    @apply bg-white rounded-lg border border-[#e9e9e7] p-5;
+}
+
+/* Notion 风格悬停行 */
+.notion-row {
+    @apply px-3 py-2 rounded-md transition-colors duration-100 cursor-pointer;
+}
+
+.notion-row:hover {
+    @apply bg-[#f7f6f3];
+}
+
+/* Notion 风格标签 */
+.notion-tag {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
 }

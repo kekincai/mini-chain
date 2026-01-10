@@ -1,6 +1,7 @@
-// 交易详情页面
+// 交易详情 - Notion 风格
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { api } from '../api/client';
 import { Tx, Block } from '../api/types';
 import { ErrorBanner } from '../components/ErrorBanner';
@@ -52,53 +53,52 @@ export default function TxDetail() {
     const isCoinbase = !tx.from;
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center gap-4">
-                <Link to="/blocks" className="text-slate-400 hover:text-slate-600">
-                    ← 返回
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-800">交易详情</h1>
-            </div>
+        <div>
+            <Link to="/blocks" className="inline-flex items-center gap-2 text-sm text-[#787774] hover:text-[#37352f] mb-6">
+                <ArrowLeft className="w-4 h-4" /> 返回
+            </Link>
 
-            <ErrorBanner message={error} onDismiss={() => setError('')} />
+            <h1 className="text-3xl font-bold text-[#37352f] mb-4">交易详情</h1>
 
-            {/* 状态卡片 */}
-            <div className="flex gap-3">
+            {/* 状态标签 */}
+            <div className="flex gap-2 mb-8">
                 {block ? (
                     <Link
                         to={`/blocks/${block.height}`}
-                        className="px-4 py-2 bg-green-50 text-green-700 rounded-xl text-sm font-medium hover:bg-green-100 transition-colors"
+                        className="notion-tag bg-[#dbeddb] text-[#1e7b34] hover:bg-[#cce5cc]"
                     >
                         ✓ 已确认 · 区块 #{block.height}
                     </Link>
                 ) : (
-                    <span className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl text-sm font-medium">
+                    <span className="notion-tag bg-[#fdecc8] text-[#9a6700]">
                         ⏳ 待确认
                     </span>
                 )}
                 {isCoinbase && (
-                    <span className="px-4 py-2 bg-purple-50 text-purple-700 rounded-xl text-sm font-medium">
-                        🎁 Coinbase 奖励
+                    <span className="notion-tag bg-[#e8deee] text-[#6940a5]">
+                        🎁 Coinbase
                     </span>
                 )}
             </div>
 
-            {/* 转账信息 */}
-            <div className="card">
-                <div className="flex items-center justify-between p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl">
-                    <div className="text-center">
-                        <div className="text-sm text-slate-500 mb-2">发送方</div>
-                        <div className="font-mono text-sm bg-white px-4 py-2 rounded-lg shadow-sm">
+            <ErrorBanner message={error} onDismiss={() => setError('')} />
+
+            {/* 转账可视化 */}
+            <div className="border border-[#e9e9e7] rounded-lg p-6 mb-8 bg-[#f7f6f3]">
+                <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                        <div className="text-xs text-[#787774] mb-1">发送方</div>
+                        <div className="font-mono text-sm text-[#37352f] bg-white px-3 py-2 rounded border border-[#e9e9e7]">
                             {tx.from || '(系统)'}
                         </div>
                     </div>
-                    <div className="flex flex-col items-center">
-                        <div className="text-3xl font-bold text-blue-600">{tx.amount}</div>
-                        <div className="text-slate-400">→</div>
+                    <div className="px-8 flex flex-col items-center">
+                        <div className="text-2xl font-bold text-[#37352f]">{tx.amount}</div>
+                        <ArrowRight className="w-5 h-5 text-[#787774] mt-1" />
                     </div>
-                    <div className="text-center">
-                        <div className="text-sm text-slate-500 mb-2">接收方</div>
-                        <div className="font-mono text-sm bg-white px-4 py-2 rounded-lg shadow-sm">
+                    <div className="flex-1">
+                        <div className="text-xs text-[#787774] mb-1">接收方</div>
+                        <div className="font-mono text-sm text-[#37352f] bg-white px-3 py-2 rounded border border-[#e9e9e7]">
                             {tx.to}
                         </div>
                     </div>
@@ -106,9 +106,11 @@ export default function TxDetail() {
             </div>
 
             {/* 详细信息 */}
-            <div className="card">
-                <h2 className="text-lg font-semibold text-slate-800 mb-6">详细信息</h2>
-                <div className="space-y-4">
+            <div className="border border-[#e9e9e7] rounded-lg mb-8">
+                <div className="px-4 py-3 border-b border-[#e9e9e7] bg-[#f7f6f3]">
+                    <h2 className="font-medium text-[#37352f]">详细信息</h2>
+                </div>
+                <div className="divide-y divide-[#e9e9e7]">
                     <InfoRow label="交易 ID" value={tx.id || '-'} mono copyable />
                     <InfoRow label="Nonce" value={tx.nonce.toString()} />
                     <InfoRow label="时间戳" value={formatTimestamp(tx.timestamp)} />
@@ -118,12 +120,12 @@ export default function TxDetail() {
             </div>
 
             {/* 原始数据 */}
-            <div className="card">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-slate-800">原始数据</h2>
+            <div className="border border-[#e9e9e7] rounded-lg">
+                <div className="px-4 py-3 border-b border-[#e9e9e7] bg-[#f7f6f3] flex items-center justify-between">
+                    <h2 className="font-medium text-[#37352f]">原始数据</h2>
                     <CopyButton text={JSON.stringify(tx, null, 2)} />
                 </div>
-                <pre className="text-sm text-slate-600 bg-slate-50 p-4 rounded-xl overflow-x-auto">
+                <pre className="p-4 text-sm text-[#37352f] overflow-x-auto font-mono">
                     {JSON.stringify(tx, null, 2)}
                 </pre>
             </div>
@@ -138,10 +140,10 @@ function InfoRow({ label, value, mono = false, copyable = false }: {
     copyable?: boolean;
 }) {
     return (
-        <div className="flex items-start justify-between py-3 border-b border-slate-100 last:border-0">
-            <span className="text-slate-500 text-sm">{label}</span>
-            <div className="flex items-center gap-2 text-right">
-                <span className={`text-slate-800 break-all max-w-md ${mono ? 'font-mono text-xs' : ''}`}>
+        <div className="flex items-start justify-between px-4 py-3">
+            <span className="text-sm text-[#787774] w-24 flex-shrink-0">{label}</span>
+            <div className="flex items-center gap-2 flex-1 justify-end">
+                <span className={`text-[#37352f] text-right break-all ${mono ? 'font-mono text-xs' : ''}`}>
                     {value}
                 </span>
                 {copyable && <CopyButton text={value} />}
